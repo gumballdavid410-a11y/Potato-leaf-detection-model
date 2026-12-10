@@ -63,7 +63,7 @@ def load_models():
     # The project-trained model is preferred. The H5 filename is supported
     # for the compatible three-class potato model described in README.md.
     disease_path = next(
-        (path for path in ("models/potato_disease.keras", "models/model.h5")
+        (path for path in ("models/model.h5", "models/potato_disease.keras")
          if os.path.exists(path)),
         None,
     )

@@ -11,12 +11,12 @@ The interface supports English and Kinyarwanda.
 
 The app loads the three-class disease model in this order:
 
-- `models/potato_disease.keras`
-- `models/model.h5`
+- `models/model.h5` (MIT-licensed pretrained H5; class order is Early Blight, Late Blight, Healthy)
+- `models/potato_disease.keras` (alternative pretrained Keras model or project-trained model)
 
 It optionally loads `models/leaf_binary.keras` to reject images that are not potato leaves. The training script also exports `leaf_binary.h5`.
 
-**No third-party pretrained weights are bundled in this repository.** A public GitHub example H5 was found, but its repository has no licence file granting redistribution rights. To avoid republishing someone else's weights without permission, this project generates its own H5 files from the dataset using the included training script.
+Pretrained weights are now included with their upstream MIT license attribution. See `models/README.md` and `models/UPSTREAM-MODEL-LICENSE.md` for source, class order, input expectations, and evaluation caveats.
 
 ## Dataset
 

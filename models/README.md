@@ -1,26 +1,17 @@
-# Model artifact setup
+# Pretrained model artifacts
 
-The application uses a three-class potato leaf model with outputs in this order:
+## Primary H5 model
 
-1. Potato___Early_blight
-2. Potato___Late_blight
-3. Potato___healthy
+- File: `model.h5`
+- Source: https://github.com/gopiashokan/Potato-Disease-Classification-using-Deep-Learning
+- Source license: MIT; the source `LICENSE.md` is included in this repository as `models/UPSTREAM-MODEL-LICENSE.md`.
+- Expected classes, in output order:
+  1. `Potato___Early_blight`
+  2. `Potato___Late_blight`
+  3. `Potato___healthy`
+- Expected input: RGB image, 256 × 256, pixel values 0–255. The app reads the model input shape and resizes accordingly.
+- Source inference example uses RGB pixel arrays without extra normalization.
 
-## Download the compatible pretrained artifact
+The app prefers `models/model.h5`. It falls back to `models/potato_disease.keras`, a separate MIT-licensed three-class model, if the H5 file is unavailable.
 
-The source model is maintained in the MIT-licensed repository:
-https://github.com/Princeg1204/potato-disease-classification-cnn
-
-Download `models/best_model.keras` from that repository and place it here as:
-
-`models/potato_disease.keras`
-
-The matching class map is in `models/class_names.json` in that source repository. Copy it here unchanged.
-
-This repository's inference app loads `models/potato_disease.keras` first and falls back to `models/model.h5`.
-
-The upstream model README documents 256x256 RGB inputs. Verify the upstream model's input shape and preprocessing before production use. Its stated 98.28% test accuracy is an upstream-reported result and has not been independently reproduced in this project.
-
-## Train from local data instead
-
-Use `python train.py --data data` as documented in the root README to create both the Keras and H5 export formats. Keep separate held-out field images for a realistic evaluation.
+The upstream accuracy claim has not been independently reproduced in this project. Validate on locally collected farm images before real-world use.
