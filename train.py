@@ -1,4 +1,4 @@
-"""Train two image classifiers: potato-leaf vs non-leaf, then potato condition."""
+"""Train potato-leaf validation and three-class disease classifiers."""
 import argparse
 import pathlib
 import tensorflow as tf
@@ -7,8 +7,9 @@ IMAGE_SIZE = (224, 224)
 BATCH_SIZE = 32
 SEED = 42
 
+
 def load_datasets(folder, class_names, binary=False):
-    return tf.keras.utils.image_dataset_from_directory(
+    train_ds, validation_ds = tf.keras.utils.image_dataset_from_directory(
         folder,
         labels="inferred",
         label_mode="binary" if binary else "categorical",
@@ -19,6 +20,12 @@ def load_datasets(folder, class_names, binary=False):
         subset="both",
         seed=SEED,
     )
+    autotune = tf.data.AUTOTUNE
+    return (
+        train_ds.cache().shuffle(1000, seed=SEED).prefetch(autotune),
+        validation_ds.cache().prefetch(autotune),
+    )
+
 
 def build_model(number_of_classes):
     base = tf.keras.applications.MobileNetV2(
@@ -49,19 +56,27 @@ def build_model(number_of_classes):
     )
     return model
 
-def train_one(train_data, validation_data, number_of_classes, output_path):
+
+def train_one(train_data, validation_data, number_of_classes, output_path, h5_path=None):
     model = build_model(number_of_classes)
     callbacks = [
-        tf.keras.callbacks.EarlyStopping(patience=4, restore_best_weights=True),
-        tf.keras.callbacks.ModelCheckpoint(output_path, save_best_only=True),
+        tf.keras.callbacks.EarlyStopping(
+            monitor="val_loss", patience=4, restore_best_weights=True
+        ),
+        tf.keras.callbacks.ModelCheckpoint(
+            output_path, monitor="val_loss", save_best_only=True
+        ),
     ]
     model.fit(
         train_data,
         validation_data=validation_data,
-        epochs=15,
+        epochs=20,
         callbacks=callbacks,
     )
     model.save(output_path)
+    if h5_path:
+        model.save(h5_path)
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -80,9 +95,16 @@ def main():
     )
 
     pathlib.Path("models").mkdir(exist_ok=True)
-    train_one(binary_train, binary_validation, 2, "models/leaf_binary.keras")
-    train_one(disease_train, disease_validation, 3, "models/potato_disease.keras")
-    print("Training complete. Model files are saved in models/.")
+    train_one(
+        binary_train, binary_validation, 2,
+        "models/leaf_binary.keras", "models/leaf_binary.h5"
+    )
+    train_one(
+        disease_train, disease_validation, 3,
+        "models/potato_disease.keras", "models/model.h5"
+    )
+    print("Training complete. Keras and H5 models are saved in models/.")
+
 
 if __name__ == "__main__":
     main()
