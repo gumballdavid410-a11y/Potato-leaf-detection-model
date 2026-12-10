@@ -7,35 +7,26 @@ A Streamlit + TensorFlow project that classifies potato leaf photos into:
 
 The interface supports English and Kinyarwanda.
 
-## Model files
+## Models
 
-The app looks for these model files in this order:
+The app loads the three-class disease model in this order:
 
-- `models/potato_disease.keras` — the three-class model produced by this repository's training script.
-- `models/model.h5` — an optional compatible three-class H5 model.
-- `models/leaf_binary.keras` — optional second-stage model that checks whether an image is a potato leaf before disease classification.
+- `models/potato_disease.keras`
+- `models/model.h5`
 
-**Important:** The disease model and the leaf-validation model do different jobs. If `leaf_binary.keras` is missing, the app can still classify potato leaf images, but it cannot reliably reject non-potato images. Upload potato-leaf photos only in that case.
+It optionally loads `models/leaf_binary.keras` to reject images that are not potato leaves. The training script also exports `leaf_binary.h5`.
 
-### Optional pretrained H5 model
+**No third-party pretrained weights are bundled in this repository.** A public GitHub example H5 was found, but its repository has no licence file granting redistribution rights. To avoid republishing someone else's weights without permission, this project generates its own H5 files from the dataset using the included training script.
 
-A public example repository lists a potato-only model with these output classes: Early Blight, Late Blight, and Healthy. Its prediction code uses 255 × 255 RGB images:
+## Dataset
 
-[PlantDiseaseDetection-CNN model.h5](https://github.com/VyomThaker-2154/PlantDiseaseDetection-CNN/blob/main/model.h5)
+Use the potato subset of the PlantVillage dataset. A public dataset source and class descriptions are available at:
 
-If you have permission to use that model, download the file and place it here:
+- Kaggle PlantVillage dataset: https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset
+- Dataset paper: Mohanty et al. (2016), https://doi.org/10.3389/fpls.2016.01419
+- A CC BY 4.0 potato dataset layout reference: https://github.com/ai-agriculture-circuits-and-systems/Plant_Village_Potato
 
-```text
-models/model.h5
-```
-
-The upstream repository does not show a clear open-source licence in its project files, so check with its owner before redistributing the weights or presenting them as your own. The app supports the H5 file format, but compatibility should be tested in your TensorFlow environment.
-
-## Train your own models
-
-Python 3.10 or 3.11 is recommended.
-
-Prepare this folder structure:
+Prepare the folders as follows (folder names and spelling matter):
 
 ```text
 data/
@@ -48,9 +39,11 @@ data/
     Potato_Healthy/
 ```
 
-Put non-leaf images in `leaf_binary/non_leaf`, potato-leaf images in `leaf_binary/potato_leaf`, and correctly labelled potato images in the three disease folders. Keep an independent test set aside.
+Put only potato-leaf photos in the three disease folders. For the optional leaf check, put a balanced collection of potato leaves and non-leaf images in the two binary folders. Keep a separate, untouched test set for final evaluation; the included script uses a training/validation split and does not claim a held-out test score.
 
-Install dependencies and train:
+## Train the models
+
+Python 3.10 or 3.11 is recommended.
 
 ```bash
 python -m venv .venv
@@ -64,8 +57,12 @@ Training creates:
 
 ```text
 models/leaf_binary.keras
+models/leaf_binary.h5
 models/potato_disease.keras
+models/model.h5
 ```
+
+The disease class order is fixed as Early Blight, Late Blight, Healthy. Both models include their own input rescaling, so pass RGB pixel values in the 0-255 range to the app. Do not add a second external normalization step.
 
 ## Run locally
 
@@ -77,14 +74,14 @@ Choose English or Kinyarwanda, upload a JPG, PNG, or WEBP image, and select **An
 
 ## Deploy on Streamlit Community Cloud
 
-1. Open [Streamlit Community Cloud](https://share.streamlit.io/).
+1. Open https://share.streamlit.io/.
 2. Sign in with GitHub and select **Create app**.
 3. Choose `gumballdavid410-a11y/Potato-leaf-detection-model`.
 4. Select branch `main` and main file `app.py`.
 5. Deploy and share the generated app URL.
 
-The model files must be available to the deployed app. For large files, use Git LFS or a trusted model-artifact host and update the loading code accordingly.
+The model files must be available to the deployed app. For large model files, use Git LFS or a trusted model-artifact host and update the loading code accordingly.
 
 ## Limitations
 
-This is an educational screening project, not a professionally validated diagnostic tool. Accuracy depends on the model, data quality, and independent testing. A confidence score is not proof that a prediction is correct. Consult an agricultural extension officer before making crop-treatment decisions.
+This is an educational screening project, not a professionally validated diagnostic tool. PlantVillage images are often cleaner and more controlled than real farm photos. Performance may fall with different cultivars, lighting, camera quality, backgrounds, mixed infections, or early symptoms. Evaluate on independently collected local field images before operational use. A confidence score is not proof that a prediction is correct; consult an agricultural extension officer before making crop-treatment decisions.
