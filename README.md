@@ -19,11 +19,6 @@ A model cannot make meaningful predictions until it has been trained with correc
 
 ## 1. Prepare the image dataset
 
-**Easiest route: Google Colab.** Open [`notebooks/Train_Potato_Leaf_Doctor.ipynb`](notebooks/Train_Potato_Leaf_Doctor.ipynb) in GitHub, choose **Open in Colab**, then run the cells from top to bottom. It downloads the PlantVillage dataset through TensorFlow Datasets, builds the folder structure, adds non-leaf examples from CIFAR-10, trains both models, and downloads a `trained_models.zip` file. The notebook needs a Colab runtime and may take a while; choose a GPU runtime when available. The notebook's generated dataset is a starter training set, not a substitute for field validation.
-
-Dataset reference: [PlantVillage dataset in TensorFlow Datasets](https://www.tensorflow.org/datasets/catalog/plant_village) and [original PlantVillage project](https://github.com/spMohanty/PlantVillage-Dataset).
-
-
 Create this folder structure on your computer:
 
 ```text
@@ -81,7 +76,7 @@ models/leaf_binary.keras
 models/potato_disease.keras
 ```
 
-Extract `trained_models.zip` and copy both `.keras` files into the repository's `models/` folder, then push them to GitHub. If a model file exceeds GitHub's normal file-size limit, use Git LFS or a trusted model-artifact host and update the app to load it from there.
+Copy these trained model files into the repository's `models/` folder and push them to GitHub. If a model file exceeds GitHub's normal file-size limit, use Git LFS or a trusted model-artifact host and update the app to load it from there.
 
 ## 3. Run the application locally
 
