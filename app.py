@@ -98,15 +98,22 @@ if uploaded is not None:
             if disease_model is None:
                 st.error(t["missing"])
             else:
-                pixels = np.asarray(
-                    image.resize((image_size[1], image_size[0])),
-                    dtype=np.float32,
-                )
-                batch = np.expand_dims(pixels, axis=0)
+                def make_batch(model):
+                    shape = model.input_shape
+                    height = int(shape[1]) if shape[1] else image_size[0]
+                    width = int(shape[2]) if shape[2] else image_size[1]
+                    pixels = np.asarray(
+                        image.resize((width, height)),
+                        dtype=np.float32,
+                    )
+                    return np.expand_dims(pixels, axis=0)
+
+                batch = make_batch(disease_model)
                 st.subheader(t["details"])
 
                 if leaf_model is not None:
-                    leaf_probability = float(leaf_model.predict(batch, verbose=0)[0][0])
+                    leaf_batch = make_batch(leaf_model)
+                    leaf_probability = float(leaf_model.predict(leaf_batch, verbose=0)[0][0])
                     if leaf_probability < 0.5:
                         st.error(t["notleaf"])
                         st.caption(
