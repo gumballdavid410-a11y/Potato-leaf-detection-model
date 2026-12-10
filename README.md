@@ -1,25 +1,41 @@
 # Potato Leaf Disease Detection Model
 
-A Streamlit + TensorFlow project that screens uploaded images for potato leaves and classifies potato leaves into:
-
+A Streamlit + TensorFlow project that classifies potato leaf photos into:
 1. Potato early blight
 2. Potato late blight
 3. Healthy potato leaf
 
-The interface supports **English and Kinyarwanda**. If the uploaded image is not recognized as a potato leaf, the app asks the user to upload a clear potato-leaf photo.
+The interface supports English and Kinyarwanda.
 
-## Important: train the models before using the detector
+## Model files
 
-This repository contains the application and training code, but **does not contain trained model weights yet**. The app will display a setup message until both model files have been trained and added:
+The app looks for these model files in this order:
 
-- `models/leaf_binary.keras` — distinguishes potato leaves from non-leaf images.
-- `models/potato_disease.keras` — classifies early blight, late blight, and healthy potato leaves.
+- `models/potato_disease.keras` — the three-class model produced by this repository's training script.
+- `models/model.h5` — an optional compatible three-class H5 model.
+- `models/leaf_binary.keras` — optional second-stage model that checks whether an image is a potato leaf before disease classification.
 
-A model cannot make meaningful predictions until it has been trained with correctly labelled images.
+**Important:** The disease model and the leaf-validation model do different jobs. If `leaf_binary.keras` is missing, the app can still classify potato leaf images, but it cannot reliably reject non-potato images. Upload potato-leaf photos only in that case.
 
-## 1. Prepare the image dataset
+### Optional pretrained H5 model
 
-Create this folder structure on your computer:
+A public example repository lists a potato-only model with these output classes: Early Blight, Late Blight, and Healthy. Its prediction code uses 255 × 255 RGB images:
+
+[PlantDiseaseDetection-CNN model.h5](https://github.com/VyomThaker-2154/PlantDiseaseDetection-CNN/blob/main/model.h5)
+
+If you have permission to use that model, download the file and place it here:
+
+```text
+models/model.h5
+```
+
+The upstream repository does not show a clear open-source licence in its project files, so check with its owner before redistributing the weights or presenting them as your own. The app supports the H5 file format, but compatibility should be tested in your TensorFlow environment.
+
+## Train your own models
+
+Python 3.10 or 3.11 is recommended.
+
+Prepare this folder structure:
 
 ```text
 data/
@@ -32,83 +48,43 @@ data/
     Potato_Healthy/
 ```
 
-- Put photos of objects that are **not leaves** in `leaf_binary/non_leaf` (people, animals, buildings, food, vehicles, other objects, etc.).
-- Put varied potato-leaf photos in `leaf_binary/potato_leaf`.
-- Put correctly labelled potato-leaf images in the three `potato_disease` folders.
-- Use diverse images, backgrounds, lighting, camera angles, and potato varieties. Avoid duplicates and incorrect labels.
-- Keep an independent test set aside; do not use it during training.
+Put non-leaf images in `leaf_binary/non_leaf`, potato-leaf images in `leaf_binary/potato_leaf`, and correctly labelled potato images in the three disease folders. Keep an independent test set aside.
 
-The PlantVillage potato subset can be a starting point for the three potato conditions. Obtain it from a legitimate source and follow its licence. You must also prepare a separate, varied non-leaf dataset for the image rejection model.
-
-## 2. Install dependencies and train
-
-Python 3.10 or 3.11 is recommended. TensorFlow installation depends on your operating system.
+Install dependencies and train:
 
 ```bash
 python -m venv .venv
-```
-
-Activate the environment:
-
-**Windows**
-```bash
-.venv\\Scripts\\activate
-```
-
-**macOS / Linux**
-```bash
-source .venv/bin/activate
-```
-
-Install and train:
-
-```bash
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python train.py --data data
 ```
 
-The training script uses MobileNetV2 with ImageNet weights; an internet connection is needed the first time those weights are downloaded. Training time depends on the computer and dataset.
-
-When training finishes, confirm that both files exist:
+Training creates:
 
 ```text
 models/leaf_binary.keras
 models/potato_disease.keras
 ```
 
-Copy these trained model files into the repository's `models/` folder and push them to GitHub. If a model file exceeds GitHub's normal file-size limit, use Git LFS or a trusted model-artifact host and update the app to load it from there.
-
-## 3. Run the application locally
-
-From the project folder:
+## Run locally
 
 ```bash
 streamlit run app.py
 ```
 
-Open the local URL shown in the terminal. Select English or Kinyarwanda, upload a clear JPG, PNG, or WEBP photo, and click the analyze button.
+Choose English or Kinyarwanda, upload a JPG, PNG, or WEBP image, and select **Analyze photo**.
 
-## 4. Deploy so your teacher can access it
-
-After the trained model files have been added to this public GitHub repository:
+## Deploy on Streamlit Community Cloud
 
 1. Open [Streamlit Community Cloud](https://share.streamlit.io/).
-2. Sign in with GitHub.
-3. Select **Create app**.
-4. Choose this repository: `gumballdavid410-a11y/Potato-leaf-detection-model`.
-5. Select the `main` branch and set the main file path to `app.py`.
-6. Click **Deploy**.
-7. Share the generated public Streamlit app URL with your teacher.
+2. Sign in with GitHub and select **Create app**.
+3. Choose `gumballdavid410-a11y/Potato-leaf-detection-model`.
+4. Select branch `main` and main file `app.py`.
+5. Deploy and share the generated app URL.
 
-The public GitHub repository shows the source code. The deployed Streamlit URL lets your teacher run the app in a browser.
+The model files must be available to the deployed app. For large files, use Git LFS or a trusted model-artifact host and update the loading code accordingly.
 
-## Project files
+## Limitations
 
-- `app.py` — Streamlit user interface and prediction flow.
-- `train.py` — trains the two image-classification models.
-- `requirements.txt` — Python dependencies.
-- `models/` — location for trained model files.
-
-## Limitations and responsible use
-
-This is an educational starter project, not a professionally validated plant-disease diagnostic tool. Accuracy depends on dataset quality and independent testing. Models may fail on unfamiliar varieties, poor lighting, cluttered backgrounds, mixed infections, pests, or nutrient deficiencies. A confidence score is not proof that a prediction is correct. Consult an agricultural extension officer before making crop-treatment decisions.
+This is an educational screening project, not a professionally validated diagnostic tool. Accuracy depends on the model, data quality, and independent testing. A confidence score is not proof that a prediction is correct. Consult an agricultural extension officer before making crop-treatment decisions.
